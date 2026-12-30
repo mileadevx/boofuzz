@@ -11,12 +11,12 @@ on:
 jobs:
   test:
     name: Python ${{ matrix.python-version }} on ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os == 'ubuntu-latest' && vars.CI_LINUX_RUNNER || matrix.os }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        os: [self-hosted, windows-latest]
+        os: [ubuntu-latest, windows-latest]
         python-version: [3.9, "3.10", 3.11, 3.12, 3.13]
     steps:
     - uses: actions/checkout@v6
@@ -43,7 +43,7 @@ jobs:
         token: ${{ secrets.CODECOV_TOKEN }}
   docs:
     name: Build docs
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ${{ vars.CI_LINUX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
     - uses: actions/checkout@v6
@@ -57,7 +57,7 @@ jobs:
       run: tox --skip-missing-interpreters false -e docs
   lint:
     name: Run linters
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ${{ vars.CI_LINUX_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
     - uses: actions/checkout@v6
